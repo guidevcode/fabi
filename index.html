@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b1036">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Fabi ❤️ ★</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rosa: #ff7eb6;
+    --rosa-escuro: #d94f8f;
+    --ouro: #ffd76a;
+    --noite: #1b1036;
+    --roxo: #3a1f6b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    position: fixed; inset: 0;
+    overscroll-behavior: none;
+    background: var(--noite);
+    color: #fff;
+    font-family: 'Nunito', system-ui, sans-serif;
+    user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-text-size-adjust: 100%;
+  }
+  canvas { position: fixed; inset: 0; display: block; touch-action: none; }
+  .pixel { font-family: 'Press Start 2P', monospace; }
+
+  .tela {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+             max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    z-index: 10;
+    transition: opacity .6s ease;
+  }
+  .escondida { opacity: 0; pointer-events: none; }
+
+  .cartao {
+    width: min(92vw, 480px);
+    max-height: 100%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    background: rgba(27, 16, 54, .88);
+    border: 4px solid var(--rosa);
+    box-shadow: 0 0 0 4px var(--noite), 0 0 40px rgba(255, 126, 182, .45);
+    border-radius: 6px;
+    padding: 30px 24px;
+    text-align: center;
+    backdrop-filter: blur(4px);
+  }
+
+  #abertura h1 {
+    font-size: clamp(22px, 7vw, 34px);
+    color: var(--ouro);
+    text-shadow: 3px 3px 0 var(--rosa-escuro);
+    margin-bottom: 26px;
+    line-height: 1.5;
+  }
+  .avatar-grande {
+    width: 120px; height: 120px; border-radius: 50%;
+    border: 4px solid var(--ouro);
+    box-shadow: 0 0 0 4px var(--rosa-escuro), 0 0 30px rgba(255, 215, 106, .5);
+    background: url('fabi.png') 50% 34% / 165% no-repeat;
+    margin: 0 auto 24px;
+    animation: flutua 3s ease-in-out infinite;
+  }
+  .poema {
+    font-size: clamp(16px, 4.4vw, 19px);
+    line-height: 1.6;
+    font-weight: 600;
+    color: #f4e9ff;
+  }
+  .poema p + p { margin-top: 16px; }
+  .poema .destaque {
+    font-weight: 800; color: var(--rosa); font-size: 1.15em;
+  }
+
+  .botao {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 13px;
+    color: var(--noite);
+    background: var(--ouro);
+    border: none;
+    padding: 16px 22px;
+    margin-top: 28px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #c99a2e, 0 0 0 3px var(--noite);
+    border-radius: 3px;
+    transition: transform .1s, box-shadow .1s;
+    animation: pulsa 1.6s ease-in-out infinite;
+  }
+  .botao:active { transform: translateY(4px); box-shadow: 0 1px 0 #c99a2e, 0 0 0 3px var(--noite); }
+
+  /* HUD */
+  #hud {
+    position: fixed; top: 0; left: 0; right: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    padding: max(12px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 10px max(10px, env(safe-area-inset-left));
+    z-index: 5;
+    pointer-events: none;
+    transition: opacity .6s;
+  }
+  #dica {
+    font-size: clamp(8px, 2.4vw, 11px);
+    color: #fff;
+    background: rgba(27, 16, 54, .75);
+    border: 2px solid var(--rosa);
+    padding: 8px 12px;
+    border-radius: 3px;
+    text-align: center;
+    line-height: 1.6;
+  }
+  #dica small {
+    display: block;
+    margin-top: 6px;
+    font-family: 'Nunito', system-ui, sans-serif;
+    font-size: clamp(11px, 3vw, 13px);
+    font-weight: 600;
+    color: #f4c6dd;
+  }
+  #contador {
+    font-size: clamp(12px, 3.5vw, 16px);
+    color: var(--ouro);
+    text-shadow: 2px 2px 0 var(--rosa-escuro);
+  }
+  .botao { min-height: 48px; max-width: 100%; }
+
+  /* Mensagem da estrela */
+  #mensagem .titulo-estrela {
+    font-size: clamp(12px, 3.6vw, 15px);
+    color: var(--ouro);
+    margin-bottom: 22px;
+    line-height: 1.6;
+  }
+  #mensagem .texto {
+    font-size: clamp(18px, 5vw, 22px);
+    font-weight: 800;
+    line-height: 1.5;
+  }
+  #mensagem .cartao { animation: surge .45s cubic-bezier(.2, 1.6, .4, 1); }
+
+  /* Final */
+  #final .emojis { font-size: 38px; margin-bottom: 12px; animation: flutua 2.4s ease-in-out infinite; }
+  #final h2 {
+    font-size: clamp(16px, 5vw, 22px);
+    color: var(--ouro);
+    text-shadow: 3px 3px 0 var(--rosa-escuro);
+    margin-bottom: 22px;
+    line-height: 1.5;
+  }
+  #final .carta {
+    text-align: left;
+    font-size: clamp(16px, 4.4vw, 18px);
+    line-height: 1.65;
+    font-weight: 600;
+    color: #f4e9ff;
+  }
+  #final .carta .saudacao { font-weight: 800; color: var(--rosa); font-size: 1.2em; margin-bottom: 10px; }
+  #final .avatar-grande { width: 96px; height: 96px; }
+
+  /* Celulares bem pequenos (ex.: iPhone SE, Androids compactos) */
+  @media (max-width: 360px) {
+    .cartao { padding: 22px 16px; }
+    .avatar-grande { width: 96px; height: 96px; margin-bottom: 18px; }
+    .botao { font-size: 11px; padding: 14px 16px; margin-top: 22px; }
+  }
+  /* Telas baixas / celular deitado */
+  @media (max-height: 560px) {
+    .cartao { padding: 18px 18px; }
+    #abertura h1 { margin-bottom: 14px; }
+    .avatar-grande, #final .avatar-grande { width: 70px; height: 70px; margin-bottom: 14px; }
+    .poema p + p { margin-top: 10px; }
+    .botao { margin-top: 16px; }
+    #final .emojis { font-size: 28px; margin-bottom: 6px; }
+    #final h2 { margin-bottom: 12px; }
+    #hud { flex-direction: row; justify-content: center; gap: 12px; }
+    #dica { padding: 6px 10px; }
+  }
+  /* Celular deitado: foto à esquerda, texto à direita */
+  @media (max-height: 560px) and (orientation: landscape) {
+    #abertura .cartao, #final .cartao {
+      width: min(94vw, 680px);
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      column-gap: 22px;
+      align-items: center;
+      text-align: center;
+    }
+    #abertura .cartao > *, #final .cartao > * { grid-column: 2; }
+    #abertura .avatar-grande, #final .avatar-grande {
+      grid-column: 1; grid-row: 1 / span 5;
+      width: 110px; height: 110px; margin: 0 auto;
+    }
+    #abertura h1 { font-size: 20px; margin-bottom: 10px; }
+    .poema { font-size: 15px; line-height: 1.45; }
+    .botao { justify-self: center; margin-top: 12px; }
+  }
+
+  @keyframes flutua { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes pulsa { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.15); } }
+  @keyframes surge { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+</style>
+</head>
+<body>
+
+<canvas id="jogo"></canvas>
+
+<!-- HUD -->
+<div id="hud" class="escondida">
+  <div id="dica" class="pixel">MOVA-SE PELO CENÁRIO E COLETE AS ★<small id="subDica">toque e arraste o dedo para andar</small></div>
+  <div id="contador" class="pixel">0 / 4</div>
+</div>
+
+<!-- Tela 1 · Abertura -->
+<div id="abertura" class="tela">
+  <div class="cartao">
+    <h1 class="pixel">Fabi ❤️ ★</h1>
+    <div class="avatar-grande"></div>
+    <div class="poema">
+      <p>isso nao é pra ser<br>apenas um jogo,</p>
+      <p>quero que enxergue em voce mesma<br>alem do q eu simplesmente<br>possa dizer.</p>
+      <p class="destaque">voce é incrivel.</p>
+    </div>
+    <button class="botao" id="btnComecar">✦ COMEÇAR ✦</button>
+  </div>
+</div>
+
+<!-- Mensagem de estrela -->
+<div id="mensagem" class="tela escondida">
+  <div class="cartao">
+    <div class="titulo-estrela pixel" id="msgTitulo">★ ESTRELA 1 / 4 ★</div>
+    <div class="texto" id="msgTexto"></div>
+    <button class="botao" id="btnContinuar">CONTINUAR ►</button>
+  </div>
+</div>
+
+<!-- Tela 3 · Final -->
+<div id="final" class="tela escondida">
+  <div class="cartao">
+    <div class="emojis">🌟 ✨ 🌟</div>
+    <h2 class="pixel">VOCÊ CONSEGUIU!</h2>
+    <div class="avatar-grande"></div>
+    <div class="carta">
+      <p class="saudacao">Fabi,</p>
+      <p>Obrigado por ter entrado na minha vida tão do nada, espero poder te conhecer mais e mais e participar dos detalhes da sua vida, adorei te conhecer.</p>
+    </div>
+    <button class="botao" id="btnDeNovo">↻ JOGAR DE NOVO</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const MENSAGENS = [
+    'Você aparenta demais ser uma pessoa dócil demais e gostosa.',
+    'eu adorei te conhecer.',
+    'seu sorriso é uma parada sinistra, prende de uma forma muito viciante.',
+    'A gente vai se dar super bem.'
+  ];
+
+  const canvas = document.getElementById('jogo');
+  const ctx = canvas.getContext('2d');
+  const $ = id => document.getElementById(id);
+
+  let W = 0, H = 0, DPR = 1;
+  let ESC = 1;            // escala do bonequinho/estrelas conforme o tamanho da tela
+  let TOPO = 0, FUNDO = 0; // faixa jogável (abaixo do HUD, acima da borda inferior)
+  let HUDFIM = 0;
+  function redimensionar() {
+    // guarda a posição relativa da jogadora pra manter ao girar o celular
+    const relX = W ? jogador.x / W : 0.5;
+    const relY = (FUNDO > TOPO) ? (jogador.y - TOPO) / (FUNDO - TOPO) : 0.5;
+
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    const vv = window.visualViewport;
+    W = Math.round(vv ? vv.width : window.innerWidth);
+    H = Math.round(vv ? vv.height : window.innerHeight);
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    ESC = Math.min(Math.max(Math.min(W, H) / 400, 0.8), 1.5);
+    const hudFim = HUDFIM = $('hud').getBoundingClientRect().bottom || 0;
+    TOPO = Math.max(horizonte() + 40 * ESC, hudFim + 50 * ESC);
+    FUNDO = H - 24 * ESC;
+    if (FUNDO - TOPO < 120) TOPO = Math.max(horizonte() + 30, FUNDO - 120);
+
+    gerarCenario();
+    jogador.x = Math.min(Math.max(relX * W, 20 * ESC), W - 20 * ESC);
+    jogador.y = TOPO + Math.min(Math.max(relY, 0), 1) * (FUNDO - TOPO);
+  }
+
+  // ---------- Foto (rosto recortado em círculo) ----------
+  const foto = new Image();
+  foto.src = 'fabi.png';
+  let rosto = null;
+  foto.onload = () => {
+    const S = 256;
+    const c = document.createElement('canvas');
+    c.width = c.height = S;
+    const g = c.getContext('2d');
+    g.beginPath(); g.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2); g.clip();
+    // recorte focado no rosto
+    const iw = foto.naturalWidth, ih = foto.naturalHeight;
+    const lado = iw * 0.66;
+    const sx = iw * 0.17, sy = ih * 0.13;
+    g.drawImage(foto, sx, sy, lado, lado, 0, 0, S, S);
+    rosto = c;
+  };
+
+  // ---------- Estado ----------
+  const estado = {
+    fase: 'abertura',   // abertura | jogando | mensagem | final
+    coletadas: 0,
+    t: 0
+  };
+
+  const jogador = { x: 0, y: 0, vx: 0, vy: 0, dir: 1, passo: 0, andando: false };
+  let estrelas = [];
+  let ceu = [];
+  let decoracao = [];
+  let particulas = [];
+  let coracoes = [];
+
+  // posições relativas das estrelas dentro da área jogável (0 = topo, 1 = fundo)
+  const POS_ESTRELAS = [
+    [0.12, 0.10],
+    [0.88, 0.32],
+    [0.20, 0.92],
+    [0.80, 0.80]
+  ];
+
+  function horizonte() { return H * (W > H ? 0.24 : 0.28); }
+
+  // aleatório com semente fixa: o cenário não "pula" quando a tela muda de tamanho
+  let semente = 1;
+  function rnd() {
+    semente |= 0; semente = semente + 0x6D2B79F5 | 0;
+    let t = Math.imul(semente ^ semente >>> 15, 1 | semente);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  }
+
+  function gerarCenario() {
+    semente = 20261202;
+    ceu = [];
+    for (let i = 0; i < 90; i++) {
+      ceu.push({ x: rnd() * W, y: rnd() * horizonte(), r: rnd() * 1.6 + .4, f: rnd() * 6 });
+    }
+    decoracao = [];
+    const hz = horizonte();
+    // árvores no fundo
+    const nArv = Math.max(4, Math.floor(W / 140));
+    for (let i = 0; i < nArv; i++) {
+      decoracao.push({ tipo: 'arvore', x: (i + .5) * (W / nArv) + (rnd() - .5) * 40, y: hz + 6, s: .8 + rnd() * .5 });
+    }
+    // flores
+    for (let i = 0; i < Math.floor(W * H / 9000); i++) {
+      decoracao.push({
+        tipo: 'flor',
+        x: rnd() * W,
+        y: hz + 40 + rnd() * (H - hz - 50),
+        c: ['#ff7eb6', '#ffd76a', '#b28dff', '#ffffff', '#ff9e7a'][Math.floor(rnd() * 5)],
+        f: rnd() * 6
+      });
+    }
+    // estrelas
+    const margem = 34 * ESC;
+    const yMin = TOPO + 10 * ESC, yMax = FUNDO - 20 * ESC;
+    estrelas = POS_ESTRELAS.map((p, i) => {
+      const antiga = estrelas[i];
+      return {
+        x: margem + p[0] * (W - 2 * margem),
+        y: yMin + p[1] * Math.max(yMax - yMin, 0),
+        coletada: antiga ? antiga.coletada : false,
+        f: i * 1.3
+      };
+    });
+  }
+
+  function posicaoInicial() {
+    jogador.x = W / 2;
+    jogador.y = TOPO + (FUNDO - TOPO) * 0.5;
+  }
+
+  // ---------- Controles ----------
+  const teclas = {};
+  addEventListener('keydown', e => {
+    teclas[e.key.toLowerCase()] = true;
+    if (e.key === 'Enter' || e.key === ' ') {
+      if (estado.fase === 'abertura') comecar();
+      else if (estado.fase === 'mensagem') continuar();
+    }
+  });
+  addEventListener('keyup', e => { teclas[e.key.toLowerCase()] = false; });
+
+  let alvo = null; // toque / mouse: anda em direção ao dedo
+  function posPonteiro(e) { return { x: e.clientX, y: e.clientY }; }
+  canvas.addEventListener('pointerdown', e => {
+    if (estado.fase !== 'jogando') return;
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    alvo = posPonteiro(e);
+  });
+  canvas.addEventListener('pointermove', e => { if (alvo && estado.fase === 'jogando') alvo = posPonteiro(e); });
+  addEventListener('pointerup', () => { alvo = null; });
+  addEventListener('pointercancel', () => { alvo = null; });
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  // evita zoom por gesto de pinça no iOS
+  document.addEventListener('gesturestart', e => e.preventDefault());
+
+  if (!matchMedia('(pointer: coarse)').matches) {
+    $('subDica').textContent = 'use as setas / WASD ou clique e segure';
+  }
+
+  // ---------- Fluxo de telas ----------
+  function mostrar(id) { $(id).classList.remove('escondida'); }
+  function esconder(id) { $(id).classList.add('escondida'); }
+
+  function comecar() {
+    if (estado.fase !== 'abertura') return;
+    estado.fase = 'jogando';
+    esconder('abertura');
+    mostrar('hud');
+    tocar('inicio');
+  }
+
+  function coletar(i) {
+    const e = estrelas[i];
+    e.coletada = true;
+    estado.coletadas++;
+    $('contador').textContent = estado.coletadas + ' / 4';
+    explosao(e.x, e.y);
+    tocar('estrela');
+    alvo = null;
+    for (const k in teclas) teclas[k] = false;
+    estado.fase = 'mensagem';
+    setTimeout(() => {
+      $('msgTitulo').textContent = '★ ESTRELA ' + estado.coletadas + ' / 4 ★';
+      $('msgTexto').textContent = MENSAGENS[estado.coletadas - 1];
+      const card = $('mensagem').querySelector('.cartao');
+      card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+      mostrar('mensagem');
+    }, 450);
+  }
+
+  function continuar() {
+    if (estado.fase !== 'mensagem') return;
+    esconder('mensagem');
+    if (estado.coletadas >= 4) {
+      estado.fase = 'final';
+      esconder('hud');
+      tocar('final');
+      for (let i = 0; i < 6; i++) setTimeout(() => explosao(Math.random() * W, Math.random() * H * .7), i * 250);
+      setTimeout(() => mostrar('final'), 700);
+    } else {
+      estado.fase = 'jogando';
+    }
+  }
+
+  function jogarDeNovo() {
+    if (estado.fase !== 'final') return;
+    esconder('final');
+    estado.coletadas = 0;
+    $('contador').textContent = '0 / 4';
+    estrelas.forEach(e => { e.coletada = false; });
+    particulas = [];
+    posicaoInicial();
+    $('final').querySelector('.cartao').scrollTop = 0;
+    estado.fase = 'abertura';
+    setTimeout(() => mostrar('abertura'), 300);
+  }
+
+  $('btnComecar').addEventListener('click', comecar);
+  $('btnDeNovo').addEventListener('click', jogarDeNovo);
+  $('btnContinuar').addEventListener('click', continuar);
+
+  // ---------- Som (bipinhos 8-bit) ----------
+  let audio = null;
+  function tocar(tipo) {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const notas = {
+        inicio: [523, 659, 784],
+        estrela: [784, 988, 1175, 1568],
+        final: [523, 659, 784, 1047, 784, 1047, 1319]
+      }[tipo];
+      notas.forEach((f, i) => {
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = 'square'; o.frequency.value = f;
+        const t0 = audio.currentTime + i * 0.09;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.06, t0 + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+        o.connect(g).connect(audio.destination);
+        o.start(t0); o.stop(t0 + 0.18);
+      });
+    } catch (_) {}
+  }
+
+  // ---------- Partículas ----------
+  function explosao(x, y) {
+    for (let i = 0; i < 28; i++) {
+      const a = Math.random() * Math.PI * 2, v = 1.5 + Math.random() * 4;
+      particulas.push({
+        x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1,
+        vida: 1, c: ['#ffd76a', '#ff7eb6', '#ffffff', '#b28dff'][i % 4],
+        forma: Math.random() < .4 ? 'coracao' : 'quad'
+      });
+    }
+  }
+
+  // ---------- Atualização ----------
+  function atualizar(dt) {
+    estado.t += dt;
+    // velocidade proporcional à tela: atravessa a largura em ~2,5s em qualquer celular
+    const VEL = Math.max(2.6, Math.min(W, H) / 150) ;
+
+    if (estado.fase === 'jogando') {
+      let dx = 0, dy = 0;
+      if (teclas['arrowleft'] || teclas['a']) dx -= 1;
+      if (teclas['arrowright'] || teclas['d']) dx += 1;
+      if (teclas['arrowup'] || teclas['w']) dy -= 1;
+      if (teclas['arrowdown'] || teclas['s']) dy += 1;
+      if (alvo) {
+        const ax = alvo.x - jogador.x, ay = alvo.y - (jogador.y - 24 * ESC);
+        const d = Math.hypot(ax, ay);
+        if (d > 6) {
+          const passo = Math.min(1, d / (VEL * dt)); // não passa do ponto do dedo
+          dx = ax / d * passo; dy = ay / d * passo;
+        }
+      }
+      const m = Math.hypot(dx, dy);
+      if (m > 1) { dx /= m; dy /= m; }
+      jogador.vx = dx * VEL * dt; jogador.vy = dy * VEL * dt;
+      jogador.x = Math.min(Math.max(jogador.x + jogador.vx, 20 * ESC), W - 20 * ESC);
+      jogador.y = Math.min(Math.max(jogador.y + jogador.vy, TOPO), FUNDO);
+      jogador.andando = m > 0;
+      if (dx !== 0) jogador.dir = dx > 0 ? 1 : -1;
+      if (jogador.andando) jogador.passo += 0.22 * dt;
+
+      estrelas.forEach((e, i) => {
+        if (!e.coletada && Math.hypot(e.x - jogador.x, e.y - (jogador.y - 26 * ESC)) < 44 * ESC) coletar(i);
+      });
+    } else {
+      jogador.andando = false;
+    }
+
+    // corações flutuando no fundo
+    if (Math.random() < 0.03 * dt) {
+      coracoes.push({ x: Math.random() * W, y: H + 10, v: .4 + Math.random() * .6, s: 6 + Math.random() * 8, f: Math.random() * 6 });
+    }
+    coracoes.forEach(c => { c.y -= c.v * dt; c.x += Math.sin(estado.t * .03 + c.f) * .3; });
+    coracoes = coracoes.filter(c => c.y > -20);
+
+    particulas.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += .08 * dt; p.vida -= .018 * dt; });
+    particulas = particulas.filter(p => p.vida > 0);
+  }
+
+  // ---------- Desenho ----------
+  function desenharCoracao(x, y, s, cor) {
+    ctx.fillStyle = cor;
+    ctx.beginPath();
+    ctx.moveTo(x, y + s * .3);
+    ctx.bezierCurveTo(x, y, x - s * .5, y, x - s * .5, y + s * .3);
+    ctx.bezierCurveTo(x - s * .5, y + s * .6, x, y + s * .8, x, y + s);
+    ctx.bezierCurveTo(x, y + s * .8, x + s * .5, y + s * .6, x + s * .5, y + s * .3);
+    ctx.bezierCurveTo(x + s * .5, y, x, y, x, y + s * .3);
+    ctx.fill();
+  }
+
+  function desenharEstrela(x, y, rExt, rInt, cor) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? rInt : rExt;
+      const a = -Math.PI / 2 + i * Math.PI / 5;
+      ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fillStyle = cor; ctx.fill();
+  }
+
+  function desenharCenario() {
+    const hz = horizonte(), t = estado.t;
+    // céu
+    const gc = ctx.createLinearGradient(0, 0, 0, hz);
+    gc.addColorStop(0, '#120a2a'); gc.addColorStop(1, '#4b2a7f');
+    ctx.fillStyle = gc; ctx.fillRect(0, 0, W, hz + 2);
+    ceu.forEach(s => {
+      ctx.globalAlpha = .4 + .6 * Math.abs(Math.sin(t * .03 + s.f));
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(s.x, s.y, s.r * 1.4, s.r * 1.4);
+    });
+    ctx.globalAlpha = 1;
+    // lua (fora do caminho da dica no topo)
+    const lr = Math.min(30, hz * .2);
+    const lx = W > 700 ? W * .93 : W * .84;
+    const ly = W > 700 ? hz * .4 : Math.min(Math.max(HUDFIM + lr + 6, hz * .38), hz - lr - 10);
+    ctx.fillStyle = '#fff4d6';
+    ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2a1650';
+    ctx.beginPath(); ctx.arc(lx + lr * .4, ly - lr * .2, lr * .88, 0, Math.PI * 2); ctx.fill();
+
+    // morros
+    ctx.fillStyle = '#2b5a4a';
+    ctx.beginPath(); ctx.moveTo(0, hz + 10);
+    for (let x = 0; x <= W; x += 20) ctx.lineTo(x, hz - 18 - Math.sin(x * .012) * 16);
+    ctx.lineTo(W, hz + 10); ctx.fill();
+
+    // grama
+    const gg = ctx.createLinearGradient(0, hz, 0, H);
+    gg.addColorStop(0, '#3f8f5f'); gg.addColorStop(1, '#2d6b4a');
+    ctx.fillStyle = gg; ctx.fillRect(0, hz, W, H - hz);
+
+    // caminho em pixel
+    ctx.fillStyle = 'rgba(255, 230, 180, .12)';
+    for (let y = hz + 20; y < H; y += 16) {
+      const x = W / 2 + Math.sin(y * .015) * W * .18;
+      ctx.fillRect(x - 26, y, 52, 10);
+    }
+
+    // decoração
+    decoracao.forEach(d => {
+      if (d.tipo === 'arvore') {
+        const s = d.s;
+        ctx.fillStyle = '#5a3a2a'; ctx.fillRect(d.x - 5 * s, d.y - 26 * s, 10 * s, 26 * s);
+        ctx.fillStyle = '#245c3e';
+        ctx.beginPath(); ctx.arc(d.x, d.y - 40 * s, 24 * s, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2f7a50';
+        ctx.beginPath(); ctx.arc(d.x - 6 * s, d.y - 46 * s, 14 * s, 0, Math.PI * 2); ctx.fill();
+      } else {
+        const b = Math.sin(t * .04 + d.f) * 1.5;
+        ctx.fillStyle = '#2a5e3e'; ctx.fillRect(d.x, d.y, 2, 8);
+        ctx.fillStyle = d.c;
+        ctx.fillRect(d.x - 3 + b, d.y - 3, 3, 3); ctx.fillRect(d.x + 2 + b, d.y - 3, 3, 3);
+        ctx.fillRect(d.x - .5 + b, d.y - 6, 3, 3); ctx.fillRect(d.x - .5 + b, d.y, 3, 3);
+        ctx.fillStyle = '#fff3b0'; ctx.fillRect(d.x - .5 + b, d.y - 3, 3, 3);
+      }
+    });
+
+    // corações subindo
+    coracoes.forEach(c => {
+      ctx.globalAlpha = .35;
+      desenharCoracao(c.x, c.y, c.s, '#ff7eb6');
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  function desenharEstrelasColetaveis() {
+    const t = estado.t;
+    estrelas.forEach(e => {
+      if (e.coletada) return;
+      ctx.save();
+      ctx.translate(e.x, e.y); ctx.scale(ESC, ESC); ctx.translate(-e.x, -e.y);
+      const flut = Math.sin(t * .06 + e.f) * 5;
+      const pulso = 1 + Math.sin(t * .1 + e.f) * .08;
+      // sombra
+      ctx.fillStyle = 'rgba(0,0,0,.25)';
+      ctx.beginPath(); ctx.ellipse(e.x, e.y + 22, 14, 4, 0, 0, Math.PI * 2); ctx.fill();
+      // brilho
+      const gr = ctx.createRadialGradient(e.x, e.y + flut, 2, e.x, e.y + flut, 38);
+      gr.addColorStop(0, 'rgba(255, 215, 106, .55)'); gr.addColorStop(1, 'rgba(255, 215, 106, 0)');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(e.x, e.y + flut, 38, 0, Math.PI * 2); ctx.fill();
+      desenharEstrela(e.x, e.y + flut, 18 * pulso, 8 * pulso, '#c99a2e');
+      desenharEstrela(e.x, e.y + flut - 2, 17 * pulso, 7.5 * pulso, '#ffd76a');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(e.x - 4, e.y + flut - 8, 3, 3);
+      ctx.restore();
+    });
+  }
+
+  function desenharJogador() {
+    const { x, y } = jogador;
+    const anda = jogador.andando;
+    const fase = Math.sin(jogador.passo);
+    const pulo = anda ? Math.abs(fase) * 3 : Math.sin(estado.t * .05) * 1.2;
+    const by = y - pulo;
+
+    // sombra
+    ctx.fillStyle = 'rgba(0,0,0,.28)';
+    ctx.beginPath(); ctx.ellipse(x, y + 2, 16, 5, 0, 0, Math.PI * 2); ctx.fill();
+
+    // pernas
+    ctx.fillStyle = '#6b3d2a';
+    const p1 = anda ? fase * 4 : 0;
+    ctx.fillRect(x - 7, by - 12 + Math.max(0, p1), 5, 12 - Math.max(0, p1));
+    ctx.fillRect(x + 2, by - 12 + Math.max(0, -p1), 5, 12 - Math.max(0, -p1));
+    // tênis
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x - 8, by - 2, 7, 3);
+    ctx.fillRect(x + 1, by - 2, 7, 3);
+
+    // vestido
+    ctx.fillStyle = '#ff7eb6';
+    ctx.beginPath();
+    ctx.moveTo(x - 9, by - 32);
+    ctx.lineTo(x + 9, by - 32);
+    ctx.lineTo(x + 14, by - 11);
+    ctx.lineTo(x - 14, by - 11);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#d94f8f'; ctx.fillRect(x - 14, by - 13, 28, 2);
+    // coraçãozinho no vestido
+    desenharCoracao(x, by - 26, 7, '#fff');
+
+    // braços
+    ctx.fillStyle = '#6b3d2a';
+    const b = anda ? fase * 3 : 0;
+    ctx.fillRect(x - 13, by - 31 + b, 4, 13);
+    ctx.fillRect(x + 9, by - 31 - b, 4, 13);
+
+    // cabeça (foto)
+    const R = 22;
+    const cy = by - 32 - R + 4;
+    // cabelo cacheado (volume ao redor)
+    ctx.fillStyle = '#1d120d';
+    for (let i = 0; i < 14; i++) {
+      const ang = -Math.PI * 1.15 + (i / 13) * Math.PI * 1.3;
+      ctx.beginPath();
+      ctx.arc(x + Math.cos(ang) * (R + 3), cy + Math.sin(ang) * (R + 3), 8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#b07a3a';
+    ctx.beginPath(); ctx.arc(x + R + 4, cy + 10, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + R + 2, cy + 18, 4, 0, Math.PI * 2); ctx.fill();
+
+    if (rosto) {
+      ctx.save();
+      if (jogador.dir < 0) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
+      ctx.drawImage(rosto, x - R, cy - R, R * 2, R * 2);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#8a5a3c';
+      ctx.beginPath(); ctx.arc(x, cy, R, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.strokeStyle = '#ffd76a'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(x, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+    // coraçãozinho flutuando acima quando parada
+    if (!anda && estado.fase === 'jogando') {
+      ctx.globalAlpha = .6 + Math.sin(estado.t * .08) * .3;
+      desenharCoracao(x + 20, cy - R - 10 + Math.sin(estado.t * .06) * 3, 9, '#ff7eb6');
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function desenharParticulas() {
+    particulas.forEach(p => {
+      ctx.globalAlpha = Math.max(p.vida, 0);
+      if (p.forma === 'coracao') desenharCoracao(p.x, p.y, 9, p.c);
+      else { ctx.fillStyle = p.c; ctx.fillRect(p.x, p.y, 4, 4); }
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  function desenhar() {
+    ctx.clearRect(0, 0, W, H);
+    desenharCenario();
+    // ordena por profundidade: estrelas atrás/à frente da jogadora
+    desenharEstrelasColetaveis();
+    ctx.save();
+    ctx.translate(jogador.x, jogador.y); ctx.scale(ESC, ESC); ctx.translate(-jogador.x, -jogador.y);
+    desenharJogador();
+    ctx.restore();
+    desenharParticulas();
+    if (estado.fase === 'abertura' || estado.fase === 'final') {
+      ctx.fillStyle = 'rgba(18, 10, 42, .35)';
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  // ---------- Loop ----------
+  let ultimo = performance.now();
+  function loop(agora) {
+    const dt = Math.min((agora - ultimo) / 16.67, 3);
+    ultimo = agora;
+    atualizar(dt);
+    desenhar();
+    requestAnimationFrame(loop);
+  }
+
+  // redimensiona ao girar o celular, abrir/fechar barra do navegador etc.
+  let agendado = null;
+  function agendarRedimensionar() {
+    clearTimeout(agendado);
+    agendado = setTimeout(redimensionar, 80);
+  }
+  addEventListener('resize', agendarRedimensionar);
+  addEventListener('orientationchange', () => setTimeout(redimensionar, 250));
+  if (window.visualViewport) visualViewport.addEventListener('resize', agendarRedimensionar);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(redimensionar);
+  redimensionar();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
